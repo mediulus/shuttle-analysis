@@ -13,7 +13,7 @@ function stopElement(stop, onPick) {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'stop-btn';
-  btn.setAttribute('aria-label', `${stop.name}, ${stop.eta} minutes`);
+  btn.setAttribute('aria-label', stop.name);
   btn.addEventListener('click', () => onPick(stop.id));
   const dot = document.createElement('span');
   dot.className = 'stop-dot';
@@ -32,6 +32,8 @@ export default function MapView({ route, selected, onSelect }) {
   const onSelectRef = useRef(onSelect);
   const [ready, setReady] = useState(false);
   onSelectRef.current = onSelect;
+  const routeRef = useRef(route);
+  routeRef.current = route;
 
   // Create the map once.
   useEffect(() => {
@@ -48,12 +50,12 @@ export default function MapView({ route, selected, onSelect }) {
       map.addLayer({
         id: 'route-casing', type: 'line', source: 'route',
         layout: { 'line-join': 'round', 'line-cap': 'round' },
-        paint: { 'line-color': '#ffffff', 'line-width': 10 },
+        paint: { 'line-color': '#ffffff', 'line-width': 0 },
       });
       map.addLayer({
         id: 'route-line', type: 'line', source: 'route',
         layout: { 'line-join': 'round', 'line-cap': 'round' },
-        paint: { 'line-color': '#A31F34', 'line-width': 5 },
+        paint: { 'line-color': '#A8D4F2', 'line-width': 3.5 },
       });
       if (mapRef.current === map) setReady(true);
     });
@@ -81,20 +83,56 @@ export default function MapView({ route, selected, onSelect }) {
       return { id: stop.id, el, marker };
     });
 
-    shuttleMarker.current?.remove();
-    const bus = document.createElement('div');
-    bus.className = 'shuttle';
-    bus.innerHTML = BUS_SVG;
-    shuttleMarker.current = new maplibregl.Marker({ element: bus, anchor: 'center' }).setLngLat(route.shuttle).addTo(map);
-
     const bounds = route.line.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(route.line[0], route.line[0]));
-    map.fitBounds(bounds, { padding: { top: 90, bottom: 300, left: 64, right: 64 }, maxZoom: 16, duration: 600 });
-  }, [ready, route]);
+    // Fit the whole route, then zoom in a bit closer than the fit.
+    const cam = map.cameraForBounds(bounds, { padding: { top: 90, bottom: 300, left: 64, right: 64 }, maxZoom: 16 });
+    map.easeTo({ center: cam.center, zoom: Math.min(cam.zoom + 0.25, 17), duration: 600 });
+    // Only redraw when the route changes; ETAs and shuttle positions update without a redraw.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, route.id]);
+
+  // Draw the shuttles every animation frame from the replay clock: smooth, real-time motion
+  // along the route line. Ordinary re-renders don't restart anything.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return undefined;
+    const markers = shuttleMarker.current ?? (shuttleMarker.current = new Map());
+    let frame;
+    const draw = () => {
+      const current = routeRef.current;
+      const list = current.vehicleNow ? current.vehicleNow() : current.vehicles ?? [];
+      const ids = new Set(list.map((v) => v.id));
+      for (const [id, marker] of markers) {
+        if (!ids.has(id)) {
+          marker.remove();
+          markers.delete(id);
+        }
+      }
+      list.forEach((v) => {
+        const marker = markers.get(v.id);
+        if (marker) {
+          marker.setLngLat([v.lng, v.lat]);
+        } else {
+          const el = document.createElement('div');
+          el.className = 'shuttle';
+          el.innerHTML = BUS_SVG;
+          markers.set(v.id, new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([v.lng, v.lat]).addTo(map));
+        }
+      });
+      frame = requestAnimationFrame(draw);
+    };
+    frame = requestAnimationFrame(draw);
+    return () => {
+      cancelAnimationFrame(frame);
+      for (const marker of markers.values()) marker.remove();
+      markers.clear();
+    };
+  }, [ready, route.id]);
 
   // Highlight the selected stop.
   useEffect(() => {
     stopMarkers.current.forEach(({ id, el }) => el.setAttribute('aria-pressed', String(id === selected)));
-  }, [ready, route, selected]);
+  }, [ready, route.id, selected]);
 
   return <div ref={container} className="map-view" />;
 }

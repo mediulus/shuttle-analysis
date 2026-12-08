@@ -2,3 +2,5 @@ requests
 matplotlib
 python-dotenv
 scikit-learn
+fastapi
+uvicorn[standard]

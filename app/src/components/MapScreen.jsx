@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ROUTES, ACCENT } from '../stops.js';
+import { ROUTES } from '../stops.js';
 import MapView from './MapView.jsx';
 import Drawer from './Drawer.jsx';
 import { MenuIcon, StarIcon, ChevronDownIcon } from './Icons.jsx';
@@ -8,7 +8,9 @@ export default function MapScreen({ route, selected, onSelect, onChangeRoute, fa
   const [drawer, setDrawer] = useState(false);
   const [routeMenu, setRouteMenu] = useState(false);
   const cur = route.stops.find((s) => s.id === selected) ?? route.stops[0];
-  const isFav = !!favs[cur.id];
+  const isFav = !!favs[cur.passioId];
+  const thenList = route.live ? cur.then : [cur.eta + 30, cur.eta + 60];
+  const thenText = thenList?.length ? `Next shuttle arrives in ${thenList[0]} min` : cur.eta == null && route.live ? (route.hasVehicles ? 'ETA not available yet' : 'No shuttle running') : '';
 
   const pickRoute = (id) => {
     setRouteMenu(false);
@@ -16,7 +18,7 @@ export default function MapScreen({ route, selected, onSelect, onChangeRoute, fa
   };
 
   return (
-    <div className="screen screen--map" style={{ '--accent': route.color }}>
+    <div className="screen screen--map" style={{ '--accent': route.color, '--accent-strong': route.strong, '--on-accent': route.onColor }}>
       <MapView route={route} selected={cur.id} onSelect={onSelect} />
 
       <div className="topbar">
@@ -47,7 +49,7 @@ export default function MapScreen({ route, selected, onSelect, onChangeRoute, fa
               aria-pressed={r.id === route.id}
               onClick={() => pickRoute(r.id)}
             >
-              <span className="route-dot" style={{ background: r.color }} />
+              <span className="route-dot" style={{ background: r.color, borderColor: r.strong }} />
               <span className="grow">{r.name}</span>
               {r.id === route.id && <span className="route-check">Showing</span>}
             </button>
@@ -67,9 +69,9 @@ export default function MapScreen({ route, selected, onSelect, onChangeRoute, fa
             className="fav-btn"
             aria-label="Favorite this stop"
             aria-pressed={isFav}
-            onClick={() => onToggleFav(cur.id)}
+            onClick={() => onToggleFav(cur.passioId)}
           >
-            <StarIcon filled={isFav} color={ACCENT} />
+            <StarIcon filled={isFav} color={route.strong} />
           </button>
         </div>
 
@@ -79,12 +81,12 @@ export default function MapScreen({ route, selected, onSelect, onChangeRoute, fa
               <span className="route-dot" />
               {route.name}
             </div>
-            <div className="eta-then">Then {cur.eta + 30} and {cur.eta + 60} min</div>
+            {thenText && <div className="eta-then">{thenText}</div>}
           </div>
           <div className="eta-right">
             <div className="eta-big">
-              <span className="eta-num">{cur.eta}</span>
-              <span className="eta-unit">min</span>
+              <span className="eta-num">{cur.eta ?? '–'}</span>
+              {cur.eta != null && <span className="eta-unit">min</span>}
             </div>
           </div>
         </div>

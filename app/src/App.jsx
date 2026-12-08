@@ -1,14 +1,18 @@
 import { useState } from 'react';
 import MapScreen from './components/MapScreen.jsx';
 import StopsScreen from './components/StopsScreen.jsx';
-import { DEFAULT_ROUTE, getRoute } from './stops.js';
+import { DEFAULT_ROUTE } from './stops.js';
+import { useReplay, liveRoutes } from './useReplay.js';
 
 export default function App() {
   const [screen, setScreen] = useState('map');
   const [routeId, setRouteId] = useState(DEFAULT_ROUTE);
   const [selected, setSelected] = useState('s7');
-  const [favs, setFavs] = useState({ s3: true, s7: true });
+  const [favs, setFavs] = useState({ 969: true, 976: true }); // keyed by Passio stop id: a star applies on every route;
 
+  const replay = useReplay();
+  const routes = liveRoutes(replay);
+  const getRoute = (id) => routes.find((r) => r.id === id) ?? routes[0];
   const route = getRoute(routeId);
 
   const toggleFav = (id) => setFavs((f) => ({ ...f, [id]: !f[id] }));
@@ -36,7 +40,9 @@ export default function App() {
         />
       ) : (
         <StopsScreen
+          routes={routes}
           route={route}
+          onChangeRoute={changeRoute}
           favs={favs}
           onToggleFav={toggleFav}
           onBack={() => setScreen('map')}

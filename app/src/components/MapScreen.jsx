@@ -4,7 +4,7 @@ import MapView from './MapView.jsx';
 import Drawer from './Drawer.jsx';
 import { MenuIcon, StarIcon, ChevronDownIcon } from './Icons.jsx';
 
-export default function MapScreen({ route, selected, onSelect, onChangeRoute, favs, onToggleFav, onOpenStops }) {
+export default function MapScreen({ route, selected, userPos, nearestId, farFromRoute, onSelect, onChangeRoute, favs, onToggleFav, onOpenStops }) {
   const [drawer, setDrawer] = useState(false);
   const [routeMenu, setRouteMenu] = useState(false);
   const cur = route.stops.find((s) => s.id === selected) ?? route.stops[0];
@@ -19,7 +19,7 @@ export default function MapScreen({ route, selected, onSelect, onChangeRoute, fa
 
   return (
     <div className="screen screen--map" style={{ '--accent': route.color, '--accent-strong': route.strong, '--on-accent': route.onColor }}>
-      <MapView route={route} selected={cur.id} onSelect={onSelect} />
+      <MapView route={route} selected={cur.id} userPos={userPos} onSelect={onSelect} />
 
       <div className="topbar">
         <button type="button" className="fab" aria-label="Open menu" onClick={() => setDrawer(true)}>
@@ -61,7 +61,7 @@ export default function MapScreen({ route, selected, onSelect, onChangeRoute, fa
         <div className="sheet-handle" />
         <div className="sheet-head">
           <div style={{ minWidth: 0 }}>
-            <div className="eyebrow">STOP</div>
+            <div className="eyebrow">{cur.id === nearestId ? 'NEAREST STOP' : 'STOP'}</div>
             <div className="stop-name">{cur.name}</div>
           </div>
           <button
@@ -90,6 +90,8 @@ export default function MapScreen({ route, selected, onSelect, onChangeRoute, fa
             </div>
           </div>
         </div>
+
+        {farFromRoute && <div className="eta-then">You're far from this route, so no nearby stop is selected.</div>}
 
         <button type="button" className="cta" onClick={onOpenStops}>View all stops</button>
       </section>

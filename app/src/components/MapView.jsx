@@ -24,8 +24,9 @@ function stopElement(stop, onPick) {
   return btn;
 }
 
-export default function MapView({ route, selected, onSelect }) {
+export default function MapView({ route, selected, userPos, onSelect }) {
   const container = useRef(null);
+  const userMarker = useRef(null);
   const mapRef = useRef(null);
   const stopMarkers = useRef([]);
   const shuttleMarker = useRef(null);
@@ -63,6 +64,7 @@ export default function MapView({ route, selected, onSelect }) {
     return () => {
       stopMarkers.current = [];
       shuttleMarker.current = null;
+      userMarker.current = null;
       setReady(false);
       map.remove();
     };
@@ -128,6 +130,26 @@ export default function MapView({ route, selected, onSelect }) {
       markers.clear();
     };
   }, [ready, route.id]);
+
+  // The rider's own position: a blue dot that follows them.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return undefined;
+    if (!userPos) {
+      userMarker.current?.remove();
+      userMarker.current = null;
+      return undefined;
+    }
+    if (userMarker.current) {
+      userMarker.current.setLngLat([userPos.lng, userPos.lat]);
+    } else {
+      const el = document.createElement('div');
+      el.className = 'user-dot';
+      el.setAttribute('aria-label', 'Your location');
+      userMarker.current = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([userPos.lng, userPos.lat]).addTo(map);
+    }
+    return undefined;
+  }, [ready, userPos]);
 
   // Highlight the selected stop.
   useEffect(() => {

@@ -173,3 +173,5 @@ button { cursor: pointer; }
 .route-tab .route-dot { background: var(--tab); }
 .route-tab[aria-selected='true'] { background: var(--tab); color: var(--tab-on); }
 .route-tab[aria-selected='true'] .route-dot { background: var(--tab-on); }
+
+.notice { margin: 0 16px 4px; padding: 10px 12px; border-radius: 12px; background: var(--surface-alt); font-size: 13px; line-height: 1.4; color: #3A3A3A; }

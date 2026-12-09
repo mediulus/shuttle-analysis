@@ -8,7 +8,7 @@ export default function MapScreen({ route, selected, userPos, nearestId, farFrom
   const [drawer, setDrawer] = useState(false);
   const [routeMenu, setRouteMenu] = useState(false);
   const cur = route.stops.find((s) => s.id === selected) ?? route.stops[0];
-  const isFav = !!favs[cur.passioId];
+  const isFav = !!favs[cur.key];
   const thenList = route.live ? cur.then : [cur.eta + 30, cur.eta + 60];
   const thenText = thenList?.length ? `Next shuttle arrives in ${thenList[0]} min` : cur.eta == null && route.live ? (route.hasVehicles ? 'ETA not available yet' : 'No shuttle running') : '';
 
@@ -69,7 +69,7 @@ export default function MapScreen({ route, selected, userPos, nearestId, farFrom
             className="fav-btn"
             aria-label="Favorite this stop"
             aria-pressed={isFav}
-            onClick={() => onToggleFav(cur.passioId)}
+            onClick={() => onToggleFav(cur.key)}
           >
             <StarIcon filled={isFav} color={route.strong} />
           </button>

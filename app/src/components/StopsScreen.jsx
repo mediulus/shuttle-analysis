@@ -18,7 +18,7 @@ function StopRow({ route, stop, fav, color, onOpen, onToggle }) {
         className="row-star"
         aria-pressed={fav}
         aria-label={`${fav ? 'Remove' : 'Add'} ${stop.name} ${fav ? 'from' : 'to'} favorites`}
-        onClick={() => onToggle(stop.passioId)}
+        onClick={() => onToggle(stop.key)}
       >
         <StarIcon filled={fav} color={color} />
       </button>
@@ -33,8 +33,8 @@ export default function StopsScreen({ routes, route, favs, onToggleFav, onBack, 
   const seen = new Set();
   [route, ...routes.filter((r) => r.id !== route.id)].forEach((r) =>
     r.stops.forEach((s) => {
-      if (favs[s.passioId] && !seen.has(s.passioId)) {
-        seen.add(s.passioId);
+      if (favs[s.key] && !seen.has(s.key)) {
+        seen.add(s.key);
         favRows.push({ route: r, stop: s });
       }
     }));
@@ -65,6 +65,10 @@ export default function StopsScreen({ routes, route, favs, onToggleFav, onBack, 
         ))}
       </div>
 
+      {route.live && !route.hasVehicles && (
+        <div className="notice">No shuttle is running on this route right now, so there are no arrival times.</div>
+      )}
+
       <div className="list">
         <div className="section-title">
           <StarIcon size={16} filled color={route.strong} />
@@ -72,12 +76,12 @@ export default function StopsScreen({ routes, route, favs, onToggleFav, onBack, 
         </div>
         {favRows.length === 0 && <div className="empty">Tap the star on a stop to pin it here.</div>}
         {favRows.map(({ route: r, stop }) => (
-          <StopRow key={stop.passioId} route={r} stop={stop} fav color={route.strong} onOpen={onOpenStop} onToggle={onToggleFav} />
+          <StopRow key={stop.key} route={r} stop={stop} fav color={route.strong} onOpen={onOpenStop} onToggle={onToggleFav} />
         ))}
 
         <div className="section-title section-title--all">ALL STOPS</div>
         {route.stops.map((s) => (
-          <StopRow key={s.id} route={route} stop={s} fav={!!favs[s.passioId]} color={route.strong} onOpen={onOpenStop} onToggle={onToggleFav} />
+          <StopRow key={s.id} route={route} stop={s} fav={!!favs[s.key]} color={route.strong} onOpen={onOpenStop} onToggle={onToggleFav} />
         ))}
       </div>
     </div>

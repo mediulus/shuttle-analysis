@@ -1,6 +1,8 @@
 // Route data from Passio Go (system 94): stops and route polylines come from the
 // shuttle-analysis session data (Boston Daytime = route 71342, Saferide Boston East = 70113).
 // Coordinates are [lng, lat]. `side` is where the stop label sits relative to its marker.
+// `key` identifies the physical stop for favorites: Daytime's 487 Comm Ave (969) and East's (970) are
+// 10 m apart, so they share a key and one star covers both.
 // eta/lo/hi/passio below are fallback placeholders, used only when the prediction API
 // is unreachable. With the API running they are replaced by the model's predictions.
 
@@ -18,16 +20,16 @@ export const ROUTES = [
     onColor: '#1B1B1B',
     shuttle: [-71.09089, 42.3537],
     stops: [
-      { id: 's1', passioId: '979', name: '84 Massachusetts Ave', short: '84 Mass Ave', lngLat: [-71.093423, 42.358730], side: 'r', eta: 19, lo: 15, hi: 23, passio: 17 },
-      { id: 's2', passioId: '991', name: 'Mass Ave @ Beacon St', short: 'Mass & Beacon', lngLat: [-71.090668, 42.350538], side: 'l', eta: 22, lo: 18, hi: 26, passio: 20 },
-      { id: 's3', passioId: '969', name: '487 Comm. Ave. (PSK)', short: '487 Comm', lngLat: [-71.094653, 42.349201], side: 't', eta: 25, lo: 20, hi: 30, passio: 23 },
-      { id: 's4', passioId: '3042', name: 'Silber Way', short: 'Silber Way', lngLat: [-71.100737, 42.349452], side: 'b', eta: 28, lo: 22, hi: 34, passio: 26 },
-      { id: 's5', passioId: '968', name: '478 Commonwealth Ave', short: '478 Comm', lngLat: [-71.094177, 42.348661], side: 'b', eta: 3, lo: 2, hi: 4, passio: 1 },
-      { id: 's6', passioId: '992', name: 'Beacon St @ Mass Ave', short: 'Beacon & Mass', lngLat: [-71.089413, 42.350758], side: 'b', eta: 6, lo: 5, hi: 7, passio: 4 },
-      { id: 's7', passioId: '976', name: '77 Massachusetts Ave', short: '77 Mass Ave', lngLat: [-71.093612, 42.359203], side: 'l', eta: 10, lo: 8, hi: 12, passio: 8 },
-      { id: 's8', passioId: '1002', name: 'NW86 / 70 Pacific St', short: '70 Pacific', lngLat: [-71.101536, 42.359769], side: 't', eta: 13, lo: 10, hi: 16, passio: 11 },
-      { id: 's9', passioId: '3039', name: 'Albany @ Pacific', short: 'Albany', lngLat: [-71.100277, 42.359040], side: 'b', eta: 15, lo: 12, hi: 18, passio: 13 },
-      { id: 's10', passioId: '177583', name: 'NW 13 / Edgerton', short: 'Edgerton', lngLat: [-71.097758, 42.360005], side: 't', eta: 17, lo: 14, hi: 20, passio: 15 },
+      { id: 's1', passioId: '979', key: '979', name: '84 Massachusetts Ave', short: '84 Mass Ave', lngLat: [-71.093423, 42.358730], side: 'r', eta: 19, lo: 15, hi: 23, passio: 17 },
+      { id: 's2', passioId: '991', key: '991', name: 'Mass Ave @ Beacon St', short: 'Mass & Beacon', lngLat: [-71.090668, 42.350538], side: 'l', eta: 22, lo: 18, hi: 26, passio: 20 },
+      { id: 's3', passioId: '969', key: '969', name: '487 Comm. Ave. (PSK)', short: '487 Comm', lngLat: [-71.094653, 42.349201], side: 't', eta: 25, lo: 20, hi: 30, passio: 23 },
+      { id: 's4', passioId: '3042', key: '3042', name: 'Silber Way', short: 'Silber Way', lngLat: [-71.100737, 42.349452], side: 'b', eta: 28, lo: 22, hi: 34, passio: 26 },
+      { id: 's5', passioId: '968', key: '968', name: '478 Commonwealth Ave', short: '478 Comm', lngLat: [-71.094177, 42.348661], side: 'b', eta: 3, lo: 2, hi: 4, passio: 1 },
+      { id: 's6', passioId: '992', key: '992', name: 'Beacon St @ Mass Ave', short: 'Beacon & Mass', lngLat: [-71.089413, 42.350758], side: 'b', eta: 6, lo: 5, hi: 7, passio: 4 },
+      { id: 's7', passioId: '976', key: '976', name: '77 Massachusetts Ave', short: '77 Mass Ave', lngLat: [-71.093612, 42.359203], side: 'l', eta: 10, lo: 8, hi: 12, passio: 8 },
+      { id: 's8', passioId: '1002', key: '1002', name: 'NW86 / 70 Pacific St', short: '70 Pacific', lngLat: [-71.101536, 42.359769], side: 't', eta: 13, lo: 10, hi: 16, passio: 11 },
+      { id: 's9', passioId: '3039', key: '3039', name: 'Albany @ Pacific', short: 'Albany', lngLat: [-71.100277, 42.359040], side: 'b', eta: 15, lo: 12, hi: 18, passio: 13 },
+      { id: 's10', passioId: '177583', key: '177583', name: 'NW 13 / Edgerton', short: 'Edgerton', lngLat: [-71.097758, 42.360005], side: 't', eta: 17, lo: 14, hi: 20, passio: 15 },
     ],
     line: [
       [-71.09337, 42.35875], [-71.09331, 42.35864], [-71.09326, 42.35854], [-71.09323, 42.35849], [-71.09313, 42.35829], [-71.09308, 42.35819],
@@ -105,15 +107,15 @@ export const ROUTES = [
     onColor: '#1B1B1B',
     shuttle: [-71.09129, 42.34656],
     stops: [
-      { id: 'e1', passioId: '155171', name: '120 Massachusetts Ave', short: '120 Mass Ave', lngLat: [-71.094144, 42.359525], side: 't', eta: 4, lo: 3, hi: 6, passio: 3 },
-      { id: 'e2', passioId: '993', name: 'Mass Ave @ Beacon St 3', short: 'Mass & Beacon', lngLat: [-71.089478, 42.350654], side: 'l', eta: 9, lo: 7, hi: 11, passio: 8 },
-      { id: 'e3', passioId: '995', name: 'MBTA stop at Newbury', short: 'Newbury MBTA', lngLat: [-71.088134, 42.347875], side: 'l', eta: 12, lo: 10, hi: 14, passio: 10 },
-      { id: 'e4', passioId: '970', name: '487 Commonwealth Ave', short: '487 Comm', lngLat: [-71.094650, 42.349110], side: 'b', eta: 15, lo: 12, hi: 18, passio: 13 },
-      { id: 'e5', passioId: '3042', name: 'Silber Way', short: 'Silber Way', lngLat: [-71.100737, 42.349452], side: 'b', eta: 18, lo: 14, hi: 22, passio: 16 },
-      { id: 'e6', passioId: '968', name: '478 Commonwealth Ave', short: '478 Comm', lngLat: [-71.094177, 42.348661], side: 't', eta: 21, lo: 17, hi: 25, passio: 19 },
-      { id: 'e7', passioId: '992', name: 'Beacon St @ Mass Ave', short: 'Beacon & Mass', lngLat: [-71.089413, 42.350758], side: 'b', eta: 24, lo: 20, hi: 28, passio: 22 },
-      { id: 'e8', passioId: '976', name: '77 Massachusetts Ave', short: '77 Mass Ave', lngLat: [-71.093612, 42.359203], side: 'l', eta: 27, lo: 22, hi: 32, passio: 25 },
-      { id: 'e9', passioId: '979', name: '84 Massachusetts Ave', short: '84 Mass Ave', lngLat: [-71.093423, 42.358730], side: 'r', eta: 30, lo: 25, hi: 35, passio: 28 },
+      { id: 'e1', passioId: '155171', key: '155171', name: '120 Massachusetts Ave', short: '120 Mass Ave', lngLat: [-71.094144, 42.359525], side: 't', eta: 4, lo: 3, hi: 6, passio: 3 },
+      { id: 'e2', passioId: '993', key: '993', name: 'Mass Ave @ Beacon St 3', short: 'Mass & Beacon', lngLat: [-71.089478, 42.350654], side: 'l', eta: 9, lo: 7, hi: 11, passio: 8 },
+      { id: 'e3', passioId: '995', key: '995', name: 'MBTA stop at Newbury', short: 'Newbury MBTA', lngLat: [-71.088134, 42.347875], side: 'l', eta: 12, lo: 10, hi: 14, passio: 10 },
+      { id: 'e4', passioId: '970', key: '969', name: '487 Commonwealth Ave', short: '487 Comm', lngLat: [-71.094650, 42.349110], side: 'b', eta: 15, lo: 12, hi: 18, passio: 13 },
+      { id: 'e5', passioId: '3042', key: '3042', name: 'Silber Way', short: 'Silber Way', lngLat: [-71.100737, 42.349452], side: 'b', eta: 18, lo: 14, hi: 22, passio: 16 },
+      { id: 'e6', passioId: '968', key: '968', name: '478 Commonwealth Ave', short: '478 Comm', lngLat: [-71.094177, 42.348661], side: 't', eta: 21, lo: 17, hi: 25, passio: 19 },
+      { id: 'e7', passioId: '992', key: '992', name: 'Beacon St @ Mass Ave', short: 'Beacon & Mass', lngLat: [-71.089413, 42.350758], side: 'b', eta: 24, lo: 20, hi: 28, passio: 22 },
+      { id: 'e8', passioId: '976', key: '976', name: '77 Massachusetts Ave', short: '77 Mass Ave', lngLat: [-71.093612, 42.359203], side: 'l', eta: 27, lo: 22, hi: 32, passio: 25 },
+      { id: 'e9', passioId: '979', key: '979', name: '84 Massachusetts Ave', short: '84 Mass Ave', lngLat: [-71.093423, 42.358730], side: 'r', eta: 30, lo: 25, hi: 35, passio: 28 },
     ],
     line: [
       [-71.09387, 42.35939], [-71.09376, 42.35927], [-71.09365, 42.35915], [-71.09357, 42.35904], [-71.09355, 42.35902], [-71.09347, 42.3589],
